@@ -14,7 +14,7 @@ jobs:
           pw="Aa9!$(openssl rand -hex 20)"
           echo "::add-mask::$pw"
           docker run -d --name sql -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e "MSSQL_SA_PASSWORD=$pw" mcr.microsoft.com/mssql/server:2022-latest
-          client() { docker exec -i sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$pw" -C -b "$@"; }
+          client() { docker exec -i sql /opt/mssql-tools18/bin/sqlcmd -I -S localhost -U sa -P "$pw" -C -b "$@"; }
           for i in {1..90}; do if client -Q 'SELECT 1' >/dev/null 2>&1; then break; fi; sleep 2; done
           client -Q "CREATE DATABASE BusTicketCI"
           for file in sql/*.sql; do client -d BusTicketCI < "$file"; done
